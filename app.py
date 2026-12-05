@@ -18,7 +18,6 @@ import streamlit as st
 
 st.set_page_config(page_title='Hacking vs. Unauthorized Disclosure', layout='wide')
 st.title('Hacking vs. Unauthorized Disclosure in Healthcare Breaches')
-st.caption('Research question 8 | Cyber Risk Management | Public HHS OCR breach reports (current + archive, snapshot November 10, 2026)')
 
 FILENAME = 'hhs_breaches.xlsx'          # Change only if the workbook has a different name.
 STUDY_START = date(2020, 1, 1)          # Project scope: January 1, 2020 ...
