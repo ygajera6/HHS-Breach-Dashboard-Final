@@ -18,6 +18,7 @@ import streamlit as st
 
 st.set_page_config(page_title='Hacking vs. Unauthorized Disclosure', layout='wide')
 st.title('Hacking vs. Unauthorized Disclosure in Healthcare Breaches')
+st.markdown('**Research question:** How do hacking/IT incidents and unauthorized access or disclosure differ in their reported patterns and consequences?')
 
 FILENAME = 'hhs_breaches.xlsx'          # Change only if the workbook has a different name.
 STUDY_START = date(2020, 1, 1)          # Project scope: January 1, 2020 ...
@@ -168,8 +169,6 @@ for col, g in zip(cols, groups):
         a.metric('Breach reports', f'{len(sub):,}')
         b.metric('Individuals affected', short(sub['_affected'].sum()), help=f"{sub['_affected'].sum():,.0f} (sum across reports)")
         c.metric('Median per report', f"{sub['_affected'].median():,.0f}" if sub['_affected'].notna().any() else 'n/a')
-st.caption('Individuals affected is a sum across reports, not a count of unique people. '
-           'Report counts describe reported breaches; they do not measure breach probability or causes.')
 
 # ------------------------------------------------- visualization 1: bar chart
 st.subheader('Visualization 1: Where the breached information was located')
