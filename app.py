@@ -119,13 +119,13 @@ location_options = ['All'] + sorted(loc_long['_location'].unique().tolist())
 location_choice = st.sidebar.selectbox('Information location', location_options)
 
 
-def apply_filters(frame, location_field):
+def apply_filters(frame, location_field, use_location=True):
     m = frame['_date'].dt.date.between(start_d, end_d)
     if compare != 'Side by side (both)':
         m &= frame['_group'] == compare
     if state_col and state_choice != 'All':
         m &= frame[state_col].astype(str).str.strip() == state_choice
-    if location_choice != 'All':
+    if use_location and location_choice != 'All':
         if location_field == '_location':
             m &= frame['_location'] == location_choice
         else:
@@ -136,6 +136,9 @@ def apply_filters(frame, location_field):
 
 view = apply_filters(work, location_col)
 view_loc = apply_filters(loc_long, '_location')
+# Bar chart denominator: each type's reports with every filter EXCEPT information location,
+# so a bar reads "X% of that type's reports involved this location".
+base_counts = apply_filters(work, location_col, use_location=False).groupby('_group').size()
 groups = [g for g in GROUP_ORDER if g in view['_group'].unique()]
 
 with st.sidebar.expander('Data preparation notes'):
@@ -173,7 +176,7 @@ st.caption('Individuals affected is a sum across reports, not a count of unique 
 st.subheader('Visualization 1: Where the breached information was located')
 loc = view_loc.groupby(['_group', '_location']).agg(Reports=('_group', 'size'),
                                                     Affected=('_affected', 'sum')).reset_index()
-loc['Share'] = 100 * loc['Reports'] / loc['_group'].map(view.groupby('_group').size())
+loc['Share'] = 100 * loc['Reports'] / loc['_group'].map(base_counts)
 order = loc.groupby('_location')['Share'].sum().sort_values(ascending=False).index.tolist()
 fig_bar = px.bar(loc, x='_location', y='Share', hover_data={'Reports': ':,', 'Affected': ':,'}, color='_group', barmode='group',
                  color_discrete_map=COLORS, category_orders={'_location': order, '_group': GROUP_ORDER},
@@ -181,7 +184,9 @@ fig_bar = px.bar(loc, x='_location', y='Share', hover_data={'Reports': ':,', 'Af
                          'Share': '% of reports', 'Affected': 'Individuals affected'},
                  title='Share of each breach type\'s reports, by information location')
 st.plotly_chart(fig_bar, width='stretch')
-st.caption('A report that lists several locations counts once in each location, so shares can add up to more than 100%.')
+st.caption('Each bar is the percent of that breach type\'s reports (for the selected dates and state) that list this location. '
+           'The Information location filter picks which locations are shown; it does not change the percentages. '
+           'A report that lists several locations counts once in each, so shares can add up to more than 100%.')
 
 # ------------------------------------------------- visualization 2: pie chart
 st.subheader('Visualization 2: Share of reports vs. share of individuals affected')
