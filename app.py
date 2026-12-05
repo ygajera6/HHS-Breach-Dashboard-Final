@@ -90,11 +90,6 @@ work.loc[has_hack & ~has_uad, '_group'] = HACK
 work.loc[has_uad & ~has_hack, '_group'] = UAD
 
 in_scope = work['_date'].dt.date.between(STUDY_START, STUDY_END)
-excluded = {
-    'Submitted outside Jan 1, 2020 to Nov 10, 2026': int((~in_scope).sum()),
-    'Other breach types (theft, loss, disposal, other, unknown)': int((in_scope & ~has_hack & ~has_uad).sum()),
-    'Lists both hacking and UAD': int((in_scope & has_hack & has_uad).sum()),
-}
 work = work[in_scope & work['_group'].notna()].copy()
 
 # A report can also list several locations ("Email, Network Server").
@@ -141,11 +136,6 @@ view_loc = apply_filters(loc_long, '_location')
 base_counts = apply_filters(work, location_col, use_location=False).groupby('_group').size()
 groups = [g for g in GROUP_ORDER if g in view['_group'].unique()]
 
-with st.sidebar.expander('Data preparation notes'):
-    st.write(f'Workbook records: {len(df):,}')
-    for k, v in excluded.items():
-        st.write(f'Excluded, {k.lower()}: {v:,}')
-    st.write(f'Records in comparison: {len(work):,}')
 
 # ------------------------------------------------------------------ summary
 st.subheader('Side-by-side summary')

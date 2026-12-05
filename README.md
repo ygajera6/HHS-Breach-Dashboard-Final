@@ -18,7 +18,7 @@ Data: HHS OCR Breach Portal, current + archived reports merged, submission dates
 3. **Line chart:** breach reports per year for each type.
 
 ## Excel analysis
-`hhs_breaches.xlsx` holds the cleaned data (first sheet, read by the app), the excluded pre-2020 records, a cleaning log, and an Analysis sheet built with formulas. See `Data_Preparation_Notes.md`.
+`hhs_breaches.xlsx` holds the cleaned data (first sheet, read by the app), the excluded pre-2020 records, a cleaning log, and an Analysis sheet built with formulas.
 
 ## Caveats
 Reported breaches of 500+ individuals only. Sums of individuals affected are not unique people. The dashboard shows reported patterns; it does not establish causes or breach probabilities.
